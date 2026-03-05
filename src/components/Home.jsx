@@ -1,22 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-
-// Notice the folder path is now just './images/background.png'
-import bgImage from './images/background.png';
-
-
-// ... rest of your code
+import Hero from './Hero';
 
 const Home = () => {
   const [userName, setUserName] = useState('');
   const [topic, setTopic] = useState('');
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const formRef = useRef(null);
 
   useEffect(() => {
     const suggestedTopic = searchParams.get('topic');
     if (suggestedTopic) {
       setTopic(suggestedTopic);
+      // Smoothly scroll to form when a topic is pre-filled
+      setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
     }
   }, [searchParams]);
 
@@ -27,117 +25,155 @@ const Home = () => {
     }
   };
 
-  // REPLACE THE ENTIRE EXISTING return (...) BLOCK WITH THIS:
-  // --- REPLACE THE ENTIRE EXISTING return (...) BLOCK IN src/components/Home.jsx WITH THIS ---
-  // --- REPLACE THE ENTIRE return (...) BLOCK WITH THIS ---
+  const scrollToForm = () => {
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
   return (
     <>
-      {/* --- Full Page Background Image --- */}
-      <div 
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          width: '100vw',
-          height: '100vh',
-          backgroundImage: `url(${bgImage})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-          zIndex: -1 // Keeps the image behind all your content
-        }}
-      >
-        {/* Dark overlay to ensure your text and form stay readable against the background */}
-        <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', backgroundColor: 'rgba(0, 0, 0, 0.6)' }}></div>
-      </div>
+      {/* Hero + all landing sections */}
+      <Hero onScrollToForm={scrollToForm} />
 
-      {/* --- Main Content --- */}
-      <div className="container py-5" style={{ minHeight: '90vh' }}>
-        
-        {/* Header Section */}
-        <div className="text-center mb-5 mt-4">
-          <h1 
-            className="display-3 fw-bold mb-3" 
-            style={{ 
-              color: '#FFD700', 
-              fontFamily: "'Trebuchet MS', 'Lucida Sans Unicode', Arial, sans-serif",
-              textShadow: '2px 4px 10px rgba(0,0,0,0.5)'
-            }}
-          >
-            Master Your Topic
-          </h1>
-          <p className="lead text-white fs-4 px-md-5" style={{ textShadow: '1px 1px 3px rgba(0,0,0,0.8)' }}>
-            Ready to test your knowledge? Join our interactive quiz platform. 
-            Select your favorite subject, beat the timer, and track your scores!
-          </p>
-        </div>
+      {/* ─── QUIZ ENTRY FORM ─────────────────────────────────────────────── */}
+      <section id="quiz-form" className="py-6 bg-body" ref={formRef}>
+        <div className="container">
+          <div className="row justify-content-center">
+            <div className="col-md-8 col-lg-5">
+              <div className="text-center mb-4">
+                <span className="badge bg-warning bg-opacity-10 text-warning rounded-pill px-3 py-2 mb-3">
+                  <i className="bi bi-pencil-fill me-1"></i>Start Now
+                </span>
+                <h2 className="display-6 fw-black mb-2">Launch Your Quiz</h2>
+                <p className="text-muted">Enter your details below and begin your challenge instantly.</p>
+              </div>
 
-        {/* Form Card Section */}
-        {/* --- REPLACEMENT FOR THE CARD SECTION --- */}
-            {/* --- GLASSMORPHISM HOME CARD --- */}
-            <div 
-              className="card shadow-lg p-4 rounded-4" 
-              style={{ 
-                backgroundColor: 'rgba(255, 255, 255, 0.1)', // Highly transparent white
-                backdropFilter: 'blur(15px)',                // Frosted glass blur effect
-                WebkitBackdropFilter: 'blur(15px)',          // Safari support
-                border: '1px solid rgba(255, 255, 255, 0.3)', // Subtle glowing edge
-                color: '#ffffff' 
-              }} 
-            >
-              <h2 className="text-center mb-4 fw-bold" style={{ color: '#FFD700', textShadow: '1px 1px 3px rgba(0,0,0,0.5)' }}>Exam Entry</h2>
-              <form onSubmit={handleStart}>
-                <div className="mb-3">
-                  <label className="form-label fw-bold text-white">User Name</label>
-                  <input 
-                    type="text" 
-                    className="form-control form-control-lg shadow-none" 
-                    placeholder="Enter your name" 
-                    value={userName}
-                    onChange={(e) => setUserName(e.target.value)}
-                    required
-                    style={{ 
-                      backgroundColor: 'rgba(0, 0, 0, 0.4)', // Dark transparent inputs
-                      color: 'white', 
-                      border: '1px solid rgba(255, 255, 255, 0.2)' 
-                    }}
-                  />
-                </div>
-                <div className="mb-4">
-                  <label className="form-label fw-bold text-white">Interested Topic</label>
-                  <input 
-                    type="text" 
-                    className="form-control form-control-lg shadow-none" 
-                    placeholder="E.g., Science, History..." 
-                    value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
-                    required
-                    style={{ 
-                      backgroundColor: 'rgba(0, 0, 0, 0.4)', 
-                      color: 'white', 
-                      border: '1px solid rgba(255, 255, 255, 0.2)' 
-                    }}
-                  />
-                </div>
-                <button 
-                  type="submit" 
-                  className="btn w-100 fw-bold fs-5 py-2 shadow" 
-                  style={{ 
-                    backgroundColor: '#FFD700', // Gold button to match title
-                    color: '#000',
-                    border: 'none',
-                    transition: '0.3s'
-                  }}
-                >
-                  Start Quiz
-                </button>
-              </form>
+              <div className="form-glass-card rounded-4 p-4 p-md-5 shadow-lg">
+                <form onSubmit={handleStart} noValidate>
+                  <div className="mb-4">
+                    <label className="form-label fw-semibold" htmlFor="userName">
+                      <i className="bi bi-person-fill me-2 text-primary"></i>Your Name
+                    </label>
+                    <input
+                      id="userName"
+                      type="text"
+                      className="form-control form-control-lg rounded-3"
+                      placeholder="Enter your name…"
+                      value={userName}
+                      onChange={(e) => setUserName(e.target.value)}
+                      required
+                      autoComplete="name"
+                    />
+                  </div>
+
+                  <div className="mb-4">
+                    <label className="form-label fw-semibold" htmlFor="topic">
+                      <i className="bi bi-search me-2 text-primary"></i>Quiz Topic
+                    </label>
+                    <input
+                      id="topic"
+                      type="text"
+                      className="form-control form-control-lg rounded-3"
+                      placeholder="E.g., Space, World War II, Python…"
+                      value={topic}
+                      onChange={(e) => setTopic(e.target.value)}
+                      required
+                    />
+                    <div className="form-text mt-2">
+                      <i className="bi bi-lightbulb me-1 text-warning"></i>
+                      Any topic works — the AI generates questions in real time!
+                    </div>
+                  </div>
+
+                  {/* Quick topic chips */}
+                  <div className="mb-4">
+                    <div className="d-flex flex-wrap gap-2">
+                      {['Science','History','Sports','Technology'].map(t => (
+                        <button
+                          key={t}
+                          type="button"
+                          className={`btn btn-sm rounded-pill ${topic === t ? 'btn-primary' : 'btn-outline-secondary'}`}
+                          onClick={() => setTopic(t)}
+                        >
+                          {t}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="btn btn-primary btn-lg w-100 rounded-3 fw-bold py-3"
+                    disabled={!userName.trim() || !topic.trim()}
+                  >
+                    <i className="bi bi-play-circle-fill me-2"></i>Start Quiz Now
+                    <i className="bi bi-arrow-right ms-2"></i>
+                  </button>
+                </form>
+              </div>
+
+              {/* Trust signals */}
+              <div className="text-center mt-4 d-flex justify-content-center gap-4 flex-wrap">
+                {[
+                  { icon: 'bi-shield-fill-check', label: 'Free Forever', color: 'text-success' },
+                  { icon: 'bi-lightning-fill', label: 'Instant Start', color: 'text-warning' },
+                  { icon: 'bi-robot', label: 'AI Powered', color: 'text-primary' },
+                ].map((t, i) => (
+                  <div key={i} className="d-flex align-items-center gap-1 text-muted small">
+                    <i className={`bi ${t.icon} ${t.color}`}></i>
+                    <span>{t.label}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-            {/* --- END GLASSMORPHISM HOME CARD --- */}
-      </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── FOOTER ──────────────────────────────────────────────────────── */}
+      <footer className="py-5 bg-body-tertiary border-top mt-auto">
+        <div className="container">
+          <div className="row align-items-center">
+            {/* Brand Section */}
+            <div className="col-md-4 text-center text-md-start mb-4 mb-md-0">
+              <div className="d-flex align-items-center gap-2 justify-content-center justify-content-md-start">
+                <span className="brand-icon text-primary fs-5">
+                  <i className="bi bi-shield-check"></i>
+                </span>
+                <span className="fw-black">QuizMaster<span className="text-primary">Pro</span></span>
+              </div>
+              <p className="text-muted small mt-1 mb-0">AI-powered technical assessment portal.</p>
+            </div>
+
+            {/* MODIFIED: Your Personal Copyright Section */}
+            <div className="col-md-4 text-center mb-4 mb-md-0">
+              <div className="copyright-box p-2 rounded-pill bg-body px-4 d-inline-block shadow-sm border">
+                <span className="text-muted small fw-medium">
+                  © {new Date().getFullYear()} All Rights Reserved to{' '}
+                  <span className="text-primary fw-bold">@sumanthpinnam6113</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Systems & Back to Top */}
+            <div className="col-md-4 text-center text-md-end">
+              <div className="d-flex flex-column align-items-center align-items-md-end gap-2">
+                <span className="badge bg-success-subtle text-success border border-success-subtle rounded-pill">
+                  <i className="bi bi-check-circle-fill me-1"></i>
+                  Systems Operational
+                </span>
+                <button 
+                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                  className="btn btn-link btn-sm text-decoration-none text-muted p-0"
+                >
+                  Back to top <i className="bi bi-arrow-up-short"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
     </>
   );
-
 };
 
 export default Home;
